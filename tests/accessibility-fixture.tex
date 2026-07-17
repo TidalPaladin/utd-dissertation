@@ -1,0 +1,50 @@
+\DocumentMetadata{lang=en-US,pdfversion=2.0,tagging=on}
+\documentclass{article}
+\usepackage{graphicx}
+\usepackage{svg}
+\usepackage{tikz}
+\usepackage{booktabs}
+\usepackage{dissertation-accessibility}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Accessibility Fixture},pdfauthor={Template Tests}}
+
+\begin{document}
+\section{Tagged content}
+
+\begin{figure}[ht]
+\centering
+\AccessibleImage[width=0.2\textwidth]{A square test graphic containing the word example.}{build/accessibility-fixture-image/example-image.pdf}
+\caption{An informational PDF graphic with an alternate description.}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\AccessibleSvg[width=0.35\textwidth]{Three connected boxes labeled source, build, and audit.}{tests/fixtures/example.svg}
+\caption{An informational SVG with an alternate description.}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[alt={A circle containing a check mark.}]
+  \draw (0,0) circle (0.5);
+  \node at (0,0) {OK};
+\end{tikzpicture}
+\caption{An informational TikZ graphic with an alternate description.}
+\end{figure}
+
+\DecorativeImage[width=0.1\textwidth]{build/accessibility-fixture-image/example-image.pdf}
+\begin{tikzpicture}[artifact]
+  \draw (0,0) -- (0.2,0);
+\end{tikzpicture}
+
+\begin{AccessibleTable}{A tagged test table.}{tab:fixture}{1}{1}
+\begin{tabular}{ll}
+\toprule
+Item & Status \\
+\midrule
+Source & Checked \\
+PDF & Checked \\
+\bottomrule
+\end{tabular}
+\end{AccessibleTable}
+\end{document}

@@ -1,90 +1,94 @@
-PAPER ?= main
+DOCUMENT := dissertation
 BUILD_DIR := build
 LATEXMK := latexmk
-LATEXMK_STRICT_FLAGS := -pdf -Werror -interaction=nonstopmode -halt-on-error -file-line-error
-LATEXMK_FLAGS := $(LATEXMK_STRICT_FLAGS) -shell-escape -outdir=$(BUILD_DIR)
+LATEXMK_FLAGS := -pdf -Werror -interaction=nonstopmode -halt-on-error -file-line-error -shell-escape -outdir=$(BUILD_DIR) -jobname=$(DOCUMENT)
 CHKTEX := chktex
-ZIP ?= zip
+CHKTEX_FLAGS := -q -n1 -n2 -n8 -n9 -n10 -n12 -n13 -n17 -n24 -n29 -n44
+PYTHON := uv run python
+SOURCE_AUDIT := uv run --script scripts/audit_source.py
+ACCESSIBILITY_AUDIT := uv run --script scripts/audit_pdf_accessibility.py
+LINK_AUDIT := uv run --script scripts/audit_pdf_links.py
+OGE_AUDIT := uv run --script scripts/check_oge_guidance.py
 UNZIP ?= unzip
-PANDOC ?= pandoc
-ARXIV_PRUNE ?= 1
-ARXIV_ABSTRACT_MAX_CHARS ?= 1920
 
-LATEX_ARTIFACT_EXTS := aux bbl blg fdb_latexmk fls log out pdf toc lof lot nav snm run.xml bcf synctex.gz
-ROOT_ARTIFACTS := $(addprefix $(PAPER).,$(LATEX_ARTIFACT_EXTS))
-PAPER_BBL := $(BUILD_DIR)/$(PAPER).bbl
-PAPER_FLS := $(BUILD_DIR)/$(PAPER).fls
-OVERLEAF_ZIP := $(BUILD_DIR)/$(PAPER)-overleaf.zip
-OVERLEAF_STAGE := $(BUILD_DIR)/overleaf-src
-ARXIV_ZIP := $(BUILD_DIR)/$(PAPER)-arxiv.zip
-ARXIV_STAGE := $(BUILD_DIR)/arxiv-src
-ARXIV_METADATA := scripts/extract_arxiv_metadata.sh
-OPTIONAL_SOURCE_DIRS := figures tables tikz
-SOURCE_DIR_FILES := $(shell find $(OPTIONAL_SOURCE_DIRS) -type f 2>/dev/null)
-SOURCE_DEPS := $(PAPER).tex references.bib $(SOURCE_DIR_FILES)
+PDF := $(BUILD_DIR)/$(DOCUMENT).pdf
+ACCESSIBILITY_REPORT := $(BUILD_DIR)/accessibility-audit.txt
+LINK_REPORT := $(BUILD_DIR)/link-audit.tsv
+OVERLEAF_ZIP := $(BUILD_DIR)/$(DOCUMENT)-overleaf.zip
+FIXTURE_BUILD_DIR := $(BUILD_DIR)/accessibility-fixture
+FIXTURE_PDF := $(FIXTURE_BUILD_DIR)/accessibility-fixture.pdf
+FIXTURE_IMAGE_BUILD_DIR := $(BUILD_DIR)/accessibility-fixture-image
+FIXTURE_IMAGE_PDF := $(FIXTURE_IMAGE_BUILD_DIR)/example-image.pdf
+OWNED_TEX := main.tex $(wildcard chapters/*.tex) $(wildcard frontmatter/*.tex)
+SOURCE_FILES := $(OWNED_TEX) references.bib dissertation-accessibility.sty utdthesis.cls .latexmkrc
+LATEX_ARTIFACT_EXTS := aux bbl blg dvi fdb_latexmk fls lof log lot out pdf toc run.xml synctex.gz
+ROOT_ARTIFACTS := $(foreach ext,$(LATEX_ARTIFACT_EXTS),$(DOCUMENT).$(ext))
 
-.PHONY: all check test check-svg-build test-arxiv-metadata lint check-arxiv-abstract arxiv-title arxiv-abstract arxiv-metadata overleaf-zip arxiv-zip arxiv-check clean reset clean-root-artifacts
+.PHONY: all check submission-check lint test test-unit test-accessibility-fixture audit-accessibility audit-links check-oge-guidance overleaf-zip overleaf-check init-submodules update-submodules clean clean-root-artifacts
 
-all: $(BUILD_DIR)/$(PAPER).pdf
+all: $(PDF)
 
 $(BUILD_DIR):
 	mkdir -p $@
 
-$(BUILD_DIR)/$(PAPER).pdf: $(SOURCE_DEPS) | $(BUILD_DIR) clean-root-artifacts
-	$(LATEXMK) $(LATEXMK_FLAGS) $(PAPER).tex
-
-check: lint check-arxiv-abstract $(BUILD_DIR)/$(PAPER).pdf
-
-test: check-svg-build test-arxiv-metadata
-
-check-svg-build: scripts/check_svg_build.sh
-	./scripts/check_svg_build.sh
-
-test-arxiv-metadata: scripts/check_arxiv_metadata.sh $(ARXIV_METADATA)
-	PANDOC="$(PANDOC)" ./scripts/check_arxiv_metadata.sh
+$(PDF): Makefile $(SOURCE_FILES) | $(BUILD_DIR)
+	$(MAKE) clean-root-artifacts
+	$(LATEXMK) $(LATEXMK_FLAGS) main.tex
 
 lint:
-	$(CHKTEX) -q $(PAPER).tex
+	$(CHKTEX) $(CHKTEX_FLAGS) $(OWNED_TEX)
+	$(SOURCE_AUDIT)
 
-check-arxiv-abstract: $(ARXIV_METADATA) $(PAPER).tex
-	PANDOC="$(PANDOC)" $(ARXIV_METADATA) check-abstract "$(PAPER).tex" "$(ARXIV_ABSTRACT_MAX_CHARS)"
+test: test-unit test-accessibility-fixture
 
-arxiv-title: $(ARXIV_METADATA) $(PAPER).tex
-	PANDOC="$(PANDOC)" $(ARXIV_METADATA) title "$(PAPER).tex"
+test-unit:
+	$(PYTHON) -m unittest discover -s tests -p 'test_*.py'
 
-arxiv-abstract: $(ARXIV_METADATA) $(PAPER).tex
-	PANDOC="$(PANDOC)" $(ARXIV_METADATA) abstract "$(PAPER).tex"
+test-accessibility-fixture: $(FIXTURE_PDF)
+	$(ACCESSIBILITY_AUDIT) --pdf $< --report $(FIXTURE_BUILD_DIR)/audit.txt
 
-arxiv-metadata: $(ARXIV_METADATA) $(PAPER).tex
-	PANDOC="$(PANDOC)" $(ARXIV_METADATA) metadata "$(PAPER).tex" "$(ARXIV_ABSTRACT_MAX_CHARS)"
+$(FIXTURE_PDF): tests/accessibility-fixture.tex tests/fixtures/example.svg dissertation-accessibility.sty $(FIXTURE_IMAGE_PDF) | $(BUILD_DIR)
+	mkdir -p $(FIXTURE_BUILD_DIR)
+	$(LATEXMK) -pdf -Werror -interaction=nonstopmode -halt-on-error -file-line-error -shell-escape -outdir=$(FIXTURE_BUILD_DIR) -jobname=accessibility-fixture tests/accessibility-fixture.tex
 
-overleaf-zip: $(OVERLEAF_ZIP)
+$(FIXTURE_IMAGE_PDF): tests/fixtures/example-image.tex | $(BUILD_DIR)
+	mkdir -p $(FIXTURE_IMAGE_BUILD_DIR)
+	$(LATEXMK) -pdf -Werror -interaction=nonstopmode -halt-on-error -file-line-error -outdir=$(FIXTURE_IMAGE_BUILD_DIR) -jobname=example-image tests/fixtures/example-image.tex
 
-.PHONY: $(OVERLEAF_ZIP) $(ARXIV_ZIP)
-$(OVERLEAF_ZIP): $(SOURCE_DEPS) | $(BUILD_DIR)
-	./scripts/create_source_bundle.sh overleaf "$(PAPER)" "$(OVERLEAF_STAGE)" "$@"
+audit-accessibility: $(PDF)
+	$(ACCESSIBILITY_AUDIT) --pdf $< --report $(ACCESSIBILITY_REPORT)
 
-arxiv-zip: $(ARXIV_ZIP)
+audit-links: $(PDF)
+	$(LINK_AUDIT) --pdf $< --aux $(BUILD_DIR)/$(DOCUMENT).aux --log $(BUILD_DIR)/$(DOCUMENT).log --report $(LINK_REPORT)
 
-$(PAPER_BBL): $(BUILD_DIR)/$(PAPER).pdf
-	test -f $@
+check: lint test $(PDF) audit-accessibility audit-links
 
-$(PAPER_FLS): $(BUILD_DIR)/$(PAPER).pdf
-	test -f $@
+submission-check:
+	$(MAKE) clean
+	$(MAKE) check
+	$(MAKE) check-oge-guidance
+	$(SOURCE_AUDIT) --strict
+	@printf '%s\n' 'Manual gates remain: inspect every page and margin, then obtain a Passed Accessibility Report from Adobe Acrobat Pro.'
 
-$(ARXIV_ZIP): $(SOURCE_DEPS) $(PAPER_BBL) $(PAPER_FLS) | $(BUILD_DIR)
-	ARXIV_PRUNE="$(ARXIV_PRUNE)" ./scripts/create_source_bundle.sh arxiv "$(PAPER)" "$(ARXIV_STAGE)" "$@"
+check-oge-guidance:
+	$(OGE_AUDIT)
 
-arxiv-check: check-arxiv-abstract $(ARXIV_ZIP)
-	$(UNZIP) -t $(ARXIV_ZIP)
-	$(UNZIP) -Z1 $(ARXIV_ZIP)
-	set -e; tmpdir=$$(mktemp -d); trap 'rm -rf "$$tmpdir"' EXIT; $(UNZIP) -q $(ARXIV_ZIP) -d "$$tmpdir"; cd "$$tmpdir" && $(LATEXMK) $(LATEXMK_STRICT_FLAGS) $(PAPER).tex
+overleaf-zip: $(PDF)
+	$(PYTHON) scripts/create_overleaf_bundle.py --fls $(BUILD_DIR)/$(DOCUMENT).fls --output $(OVERLEAF_ZIP)
+
+overleaf-check: overleaf-zip
+	set -e; stage=$$(mktemp -d); trap 'rm -rf "$$stage"' EXIT; $(UNZIP) -q $(OVERLEAF_ZIP) -d "$$stage"; cd "$$stage" && mkdir -p build && $(LATEXMK) -pdf -Werror -interaction=nonstopmode -halt-on-error -file-line-error -shell-escape -outdir=build -jobname=$(DOCUMENT) main.tex
+
+init-submodules:
+	@if test -f .gitmodules; then git submodule update --init --recursive; else printf '%s\n' 'No dissertation chapter submodules are configured.'; fi
+
+update-submodules:
+	@if test -f .gitmodules; then git submodule update --init --recursive --remote --merge; else printf '%s\n' 'No dissertation chapter submodules are configured.'; fi
 
 clean-root-artifacts:
 	rm -f $(ROOT_ARTIFACTS)
 
 clean:
 	rm -f $(ROOT_ARTIFACTS)
+	$(LATEXMK) -C -jobname=$(DOCUMENT) main.tex
 	rm -rf $(BUILD_DIR) svg-inkscape/
-
-reset: clean

@@ -1,0 +1,47 @@
+% TEMPLATE-TODO: Replace this validation content with the dissertation's body chapters.
+\chapter{Methods and Results}
+\label{ch:methods-results}
+
+Introduce every figure and table in the prose before the float appears. State
+what the reader should learn from it, while leaving detailed interpretation to
+the surrounding discussion. Figure~\ref{fig:validation-workflow} illustrates
+the verification pattern used by this template.
+
+\begin{figure}[tp]
+  \centering
+  \begin{tikzpicture}[
+    alt={Flow diagram with source, build, and PDF audit stages connected from left to right.},
+    node distance=1.1cm,
+    box/.style={draw, rounded corners, align=center, minimum width=2.5cm, minimum height=1cm},
+    flow/.style={-{Latex[length=3mm]}, thick}
+  ]
+    \node[box] (source) {Source\\checks};
+    \node[box, right=of source] (build) {Tagged PDF\\build};
+    \node[box, right=of build] (audit) {Structure and\\link audits};
+    \draw[flow] (source) -- (build);
+    \draw[flow] (build) -- (audit);
+  \end{tikzpicture}
+  \caption{Template verification proceeds from source checks through a tagged
+  build to PDF-level audits.}
+  \label{fig:validation-workflow}
+\end{figure}
+
+Table~\ref{tab:validation-stages} summarizes the purpose of each stage. Table
+captions belong above the table, and header cells must be identified in the PDF
+structure rather than conveyed only through visual styling.
+
+\begin{AccessibleTable}{Verification stages and their purposes.}{tab:validation-stages}{1}{1}
+  \begin{tabular}{ll}
+    \toprule
+    Stage & Purpose \\
+    \midrule
+    Source audit & Detect incomplete or inaccessible source patterns \\
+    PDF audit & Confirm tags and alternate descriptions in the output \\
+    Manual review & Inspect layout and run the required final accessibility check \\
+    \bottomrule
+  \end{tabular}
+\end{AccessibleTable}
+
+The dissertation should replace these examples with methods and evidence that
+answer the stated research question. Report negative and inconclusive results
+where they affect the strength or scope of the conclusion.

@@ -1,0 +1,13 @@
+UT Dallas Dissertation Template
+
+This repository includes utdthesis.cls, copied without modification from the
+official LaTeX template distributed by The University of Texas at Dallas
+Office of Graduate Education:
+
+https://utdallas.app.box.com/s/3fogcnrbywkb3ap7wmg4db0mrj2qifu4
+
+The class identifies itself as version 1.11 dated 2023-11-09. The upstream
+archive did not include an explicit license notice when checked on 2026-07-17.
+The repository's Apache License 2.0 does not relicense or assert ownership of
+utdthesis.cls. UT Dallas names and marks are used only to identify the intended
+format and the origin of the official class.
