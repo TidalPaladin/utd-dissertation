@@ -1,0 +1,171 @@
+\NeedsTeXFormat{LaTeX2e}[2025-06-01]
+\ProvidesPackage{dissertation-accessibility}[2026/07/17 Accessible dissertation figures and tables]
+
+\NewDocumentCommand{\AccessibleImage}{O{} m m}{%
+  \includegraphics[alt={#2},#1]{#3}%
+}
+
+\NewDocumentCommand{\DecorativeImage}{O{} m}{%
+  \includegraphics[artifact,#1]{#2}%
+}
+
+\makeatletter
+\NewDocumentCommand{\AccessibleSvg}{O{} m m}{%
+  \begingroup
+  \def\dissertation@graphicdescription{#2}%
+  \let\dissertation@savedincludegraphics\includegraphics
+  \RenewDocumentCommand{\includegraphics}{O{} m}{%
+    \dissertation@savedincludegraphics[alt={\dissertation@graphicdescription},##1]{##2}%
+  }%
+  \includesvg[inkscapelatex=false,#1]{#3}%
+  \endgroup
+}
+
+\NewDocumentCommand{\DecorativeSvg}{O{} m}{%
+  \begingroup
+  \let\dissertation@savedincludegraphics\includegraphics
+  \RenewDocumentCommand{\includegraphics}{O{} m}{%
+    \dissertation@savedincludegraphics[artifact,##1]{##2}%
+  }%
+  \includesvg[inkscapelatex=false,#1]{#2}%
+  \endgroup
+}
+\makeatother
+
+\newif\ifDissertationUtdClass
+\makeatletter
+\@ifclassloaded{utdthesis}{\DissertationUtdClasstrue}{\DissertationUtdClassfalse}
+\makeatother
+
+\ifDissertationUtdClass
+\ExplSyntaxOn
+\cs_new_protected:Npn \DissertationTagAbstractHeading
+  {
+    \tagstructbegin{tag=H1,title={Abstract}}
+    \UseTaggingSocket{recordtarget}
+    \tagmcbegin{tag=H1}
+    \textbf{ABSTRACT}\par
+    \tagmcend
+    \tagstructend
+  }
+\ExplSyntaxOff
+
+\makeatletter
+% The official v1.11 class predates the current OGE sample-page requirement to
+% display ABSTRACT and predates tagged headings. Preserve its layout while
+% adding the visible and structural heading in this separate package.
+\RenewDocumentEnvironment{abstract}{}{%
+  \UTD@order47{abstract}%
+  \clearpage
+  \tagstructbegin{tag=Sect,title={Abstract}}%
+  \@ifundefined{phantomsection}{}{\phantomsection}%
+  \addcontentsline{toc}{chapter}{\UTD@texorpdf{ABSTRACT}{Abstract}}%
+  \null\nointerlineskip\vskip-\topskip\kern0pt
+  {\parskip\z@skip\baselineflex\z@skip\UTD@double
+   {\centering
+    \UTD@upsep\@title\par
+    \vskip\UTD@blankline\relax
+    \@author, \UTD@degabbr\par
+    \singlespacing
+    The University of Texas at Dallas, \UTD@year\par
+    \vskip2\UTD@blankline\relax
+    \tagpdfparaOff
+    \DissertationTagAbstractHeading
+    \tagpdfparaOn}\nointerlineskip
+   \singlespacing
+   \vskip4\UTD@blankline\relax
+   \noindent\kern.5in\frenchspacing
+   Supervising Professor\ifnum\UTD@numchairs>\@ne s\fi:
+   \let\do\UTD@listchair
+   \vtop{\UTD@profs}\par\nointerlineskip
+   \vskip4\UTD@blankline\relax}%
+  \begingroup
+    \parindent\z@\parskip6\p@\@plus\z@\@minus\z@
+    \vskip-\parskip
+}{%
+    \par
+  \endgroup
+  \tagstructend
+  \clearpage
+}
+\makeatother
+\fi
+
+\NewDocumentEnvironment{AccessibleTable}{O{tbp} m m m m}{%
+  \begin{table}[#1]
+  \centering
+  \caption{#2}
+  \label{#3}
+  \tagpdfsetup{table/header-rows={#4},table/header-columns={#5}}%
+}{%
+  \end{table}
+}
+
+% utdthesis v1.11 predates LaTeX's tagged-contents hooks. Reapply its visual
+% formatting through the current hooks so TOC, LOF, and LOT entries are tagged
+% and linked without changing the official class file.
+\ifDissertationUtdClass
+\makeatletter
+\renewcommand*\l@chapter[2]{%
+  \UTD@listskip
+  \ifnum\c@tocdepth>\m@ne
+    \addpenalty{-\@highpenalty}%
+    \setlength\@tempdima{1.5em}%
+    \begingroup\singlespacing
+      \parindent\z@\rightskip\@pnumwidth
+      \parfillskip-\@pnumwidth
+      \leavevmode
+      \advance\leftskip\@tempdima
+      \hskip-\leftskip
+      \UseHookWithArguments{contentsline/text/before}{4}%
+        {\toclevel@chapter}{#1}{#2}{\@contentsline@destination}%
+      #1%
+      \UseHookWithArguments{contentsline/text/after}{4}%
+        {\toclevel@chapter}{#1}{#2}{\@contentsline@destination}%
+      \nobreak
+      \UseTaggingSocket{toc/leaders/before}\SuspendTagging{toc/leaders}%
+      \leaders\hbox{$\m@th\mkern\@dotsep mu\hbox{.}\mkern\@dotsep mu$}\hfill
+      \ResumeTagging{toc/leaders}\UseTaggingSocket{toc/leaders/after}%
+      \nobreak\hb@xt@\@pnumwidth{\hss
+      \UseHookWithArguments{contentsline/page/before}{4}%
+        {\toclevel@chapter}{#1}{#2}{\@contentsline@destination}%
+      #2%
+      \UseHookWithArguments{contentsline/page/after}{4}%
+        {\toclevel@chapter}{#1}{#2}{\@contentsline@destination}%
+      }%
+      \par
+      \penalty\UTD@tocpenalty
+    \endgroup
+  \fi
+}
+
+\def\@dottedtocline#1#2#3#4#5{%
+  \ifnum#1>\c@tocdepth\else
+    \UTD@listskip
+    {\singlespacing\leftskip#2\relax\rightskip\@tocrmarg\parfillskip-\rightskip
+     \parindent#2\relax\@afterindenttrue
+     \interlinepenalty\@M
+     \leavevmode
+     \@tempdima#3\relax
+     \advance\leftskip\@tempdima \null\nobreak\hskip-\leftskip
+     \UseHookWithArguments{contentsline/text/before}{4}%
+       {#1}{#4}{#5}{\@contentsline@destination}%
+     {#4}%
+     \UseHookWithArguments{contentsline/text/after}{4}%
+       {#1}{#4}{#5}{\@contentsline@destination}%
+     \nobreak
+     \UseTaggingSocket{toc/leaders/before}\SuspendTagging{toc/leaders}%
+     \leaders\hbox{$\m@th\mkern\@dotsep mu\hbox{.}\mkern\@dotsep mu$}\hfill
+     \ResumeTagging{toc/leaders}\UseTaggingSocket{toc/leaders/after}%
+     \nobreak\hb@xt@\@pnumwidth{\hfil\normalfont\normalcolor
+     \UseHookWithArguments{contentsline/page/before}{4}%
+       {#1}{#4}{#5}{\@contentsline@destination}%
+     #5%
+     \UseHookWithArguments{contentsline/page/after}{4}%
+       {#1}{#4}{#5}{\@contentsline@destination}%
+     }%
+     \par}%
+  \fi
+}
+\makeatother
+\fi

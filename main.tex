@@ -1,45 +1,85 @@
-\documentclass{article}
+\DocumentMetadata{
+  lang=en-US,
+  pdfversion=2.0,
+  tagging=on
+}
+\documentclass[doublespacing]{utdthesis}
 
-\usepackage{hyperref}       % hyperlinks
-\usepackage{url}            % simple URL typesetting
-\usepackage{booktabs}       % professional-quality tables
-\usepackage{amsfonts}       % blackboard math symbols
-\usepackage{nicefrac}       % compact symbols for 1/2, etc.
-\usepackage{microtype}      % microtypography
-\usepackage{lipsum}		    % Can be removed after putting your text content
-\usepackage{graphicx}       % for figures
-\usepackage{svg}            % for SVG figures
-\usepackage{doi}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{svg}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[numbers]{natbib}
+\bibliographystyle{plainnat}
+\setlength{\bibsep}{12pt plus 1pt minus 1pt}
+\let\cite=\citep
+\usepackage{rotating}
+\usepackage{url}
+\usepackage{dissertation-accessibility}
+\usepackage[hidelinks]{hyperref}
 
+\AddToHook{env/thebibliography/begin}{%
+  \interlinepenalty=10000
+  \clubpenalty=10000
+  \widowpenalty=10000
+}
 
-\title{Minimal Latex Article}
-\author{Author Name}
-\date{\today}
+% TEMPLATE-TODO: Replace every metadata value with the approved dissertation data.
+\author{Template Author}
+\title{A Descriptive Dissertation Title}
+\thesistype{Dissertation}
+\degreefull{Doctor of Philosophy}
+\degreeabbr{PhD}
+\subject{Academic Program}
+\graduationmonth{May}
+\graduationyear{2027}
+\prevdegrees{BS, MS}
+
+\hypersetup{
+  pdftitle={A Descriptive Dissertation Title},
+  pdfauthor={Template Author},
+  pdfsubject={Doctoral dissertation},
+  pdfdisplaydoctitle=true,
+  linktoc=all
+}
+
+% TEMPLATE-TODO: List the chair first and replace all committee names.
+\committeemember*{Supervising Professor}
+\committeemember{Committee Member One}
+\committeemember{Committee Member Two}
+\committeemember{Committee Member Three}
 
 \begin{document}
 
+\frontmatter
+
+\signaturepage
+% TEMPLATE-TODO: Confirm whether to retain the optional copyright page.
+\copyrightpage{2027}
 \maketitle
 
-\begin{abstract}
-This is a minimal Latex article template.
-\end{abstract}
+\input{frontmatter/acknowledgments.tex}
+\input{frontmatter/abstract.tex}
 
-\section{Introduction}
-This is the introduction section.\cite{dummy2021}
+\tableofcontents
+\listoffigures
+\listoftables
 
-\section{Methods}
-This is the methods section.
+\mainmatter
 
-\section{Results}
-This is the results section.
+\input{chapters/introduction.tex}
+\input{chapters/literature-review.tex}
+\input{chapters/methods-and-results.tex}
+\input{chapters/conclusion.tex}
 
-\section{Discussion}
-This is the discussion section.
+\begin{thesisbib}
+  \bibliography{references}
+\end{thesisbib}
 
-\section{Conclusion}
-This is the conclusion section.
-
-\bibliographystyle{plain}
-\bibliography{references}
+\input{frontmatter/biographical-sketch.tex}
+\input{frontmatter/curriculum-vitae.tex}
 
 \end{document}

@@ -1,74 +1,173 @@
-# LaTeX Template
+# UT Dallas Dissertation Template
 
-This is a template for building LaTeX documents with reproducible local builds
-and source-export archives.
+This repository is a community-maintained LaTeX starting point for doctoral
+dissertations at The University of Texas at Dallas. It combines the official
+`utdthesis.cls` with tagged-PDF support, accessibility checks, source audits,
+and an Overleaf export. It is not an Office of Graduate Education (OGE)
+publication or a guarantee of approval.
 
-## Build
+The current OGE guides always take precedence. Review the [OGE dissertation
+and thesis page](https://graduate.utdallas.edu/new-and-current-students/dissertation-and-thesis/),
+[formatting guide](https://graduate.utdallas.edu/new-and-current-students/dissertation-and-thesis/formatting-guide/),
+[submission guide](https://graduate.utdallas.edu/new-and-current-students/dissertation-and-thesis/submission-guide/),
+and [doctoral checklist](https://graduate.utdallas.edu/new-and-current-students/dissertation-and-thesis/doctoral-dissertation-checklist/)
+at the start of the semester and again before submission. See
+[`OGE-SOURCES.md`](OGE-SOURCES.md) for the exact sources and versions used by
+this repository.
 
-Use the Makefile targets from the repository root:
+## Quick start
+
+Install TeX Live 2025 or newer with `latexmk`, BibTeX, ChkTeX, TikZ, the `svg`
+package, and current LaTeX PDF-tagging support. The checks also require Poppler
+(`pdfinfo` and `pdftotext`), Inkscape, `uv`, `zip`, and `unzip`.
 
 ```sh
+make init-submodules
 make
 make check
-make test
-make arxiv-title
-make arxiv-abstract
-make arxiv-metadata
-make check-arxiv-abstract
-make overleaf-zip
-make arxiv-zip
-make arxiv-check
-make clean
 ```
 
-- `make` builds `build/main.pdf`.
-- `make check` runs `chktex`, verifies that the plain-text abstract is at most
-  1920 characters for arXiv, and builds the PDF with shell escape enabled for
-  SVG conversion.
-- `make test` runs the SVG and arXiv metadata regression checks.
-- `make arxiv-title` prints the plain-text title for the arXiv submission form.
-- `make arxiv-abstract` prints the plain-text abstract for the arXiv submission
-  form.
-- `make arxiv-metadata` prints the extracted title, abstract, and abstract
-  character count.
-- `make check-arxiv-abstract` runs only the arXiv abstract-length gate.
-- `make overleaf-zip` creates `build/main-overleaf.zip`, a source archive for
-  uploading to Overleaf.
-- `make arxiv-zip` creates `build/main-arxiv.zip`, a pruned and
-  comment-stripped source archive for arXiv.
-- `make arxiv-zip ARXIV_PRUNE=0` creates a broad arXiv archive with the same
-  source-copying behavior as the Overleaf export, while still stripping LaTeX
-  comments.
-- `make arxiv-check` verifies the abstract length, creates the arXiv archive,
-  tests and lists its contents, extracts it into a temporary directory, and
-  compiles it there with strict `latexmk` settings.
-- `make clean` removes generated LaTeX files and the `build/` directory.
-
-The default paper stem is `main`. To build another entry point, pass `PAPER`:
+The PDF is written to `build/dissertation.pdf`. Replace every
+`TEMPLATE-TODO` item, then use the stricter handoff gate:
 
 ```sh
-make PAPER=paper
-make arxiv-check PAPER=paper
+make submission-check
 ```
 
-The arXiv metadata targets require Pandoc. Override `PANDOC` to use a non-default
-binary, and override `ARXIV_ABSTRACT_MAX_CHARS` only if arXiv changes its
-submission limit.
+The starter intentionally fails `make submission-check` until all template
+markers have been resolved. A passing automated check is not OGE approval and
+does not replace the final Adobe Acrobat Pro accessibility check.
 
-## Layout
+## Repository layout
 
-- `main.tex`: default document entry point.
-- `references.bib`: BibTeX database.
-- `figures/`, `tables/`, and `tikz/`: optional source directories copied into
-  Overleaf and non-pruned arXiv archives when present. Default arXiv archives
-  include only compile inputs recorded in `build/main.fls`.
-- `scripts/create_source_bundle.sh`: source bundle helper used by the export
-  targets.
-- `scripts/extract_arxiv_metadata.sh`: extracts the arXiv title and abstract as
-  normalized plain text.
-- `scripts/check_arxiv_metadata.sh`: regression checks for the metadata
-  extraction and length-limit behavior.
+- `main.tex` owns document metadata, packages, required page order, and chapter
+  inclusion.
+- `frontmatter/` contains acknowledgments, abstract, biographical sketch, and
+  curriculum vitae sources.
+- `chapters/` contains the dissertation body.
+- `dissertation-accessibility.sty` provides accessible graphics and table
+  interfaces.
+- `utdthesis.cls` is an unmodified copy from the official OGE LaTeX archive.
+- `STYLE.md` records writing, formatting, manuscript, and accessibility rules.
+- `scripts/` and `tests/` implement the verification pipeline.
 
-The default arXiv archive includes the generated `.bbl` file from `build/`,
-omits unneeded source files such as `references.bib` unless the recorder file
-shows they are compile inputs, and strips comments from staged LaTeX-like files.
+Do not edit `utdthesis.cls` locally. If OGE publishes a replacement, run
+`make check-oge-guidance`, inspect the upstream archive, replace the class
+verbatim, update its recorded hash, and rebuild the complete document.
+
+## Attribution and licensing
+
+Dr. Kevin W. Hamlen originally created `utdthesis` in December 2012. The
+current official archive's sample source records that authorship, and the
+[historical public template](https://www.overleaf.com/latex/templates/university-of-texas-at-dallas-dissertations-and-theses-template/vqpsvjkrqrgx)
+preserves the same statement.
+
+The Apache License 2.0 applies to the community-maintained files in this
+repository, not to `utdthesis.cls`. The official archive instructs dissertation
+authors to place the class in their projects but provides no explicit license
+for modifying, relicensing, or sublicensing it. This repository therefore keeps
+the class byte-for-byte identical to the official copy and claims no broader
+rights. See [`NOTICE`](NOTICE) and [`OGE-SOURCES.md`](OGE-SOURCES.md) for the
+full attribution, source record, and licensing findings.
+
+## Build and verification targets
+
+| Target | Purpose |
+| --- | --- |
+| `make` | Build the tagged dissertation PDF. |
+| `make lint` | Run ChkTeX and manuscript source checks. |
+| `make test` | Run unit tests and tagged SVG, TikZ, and table regressions. |
+| `make audit-accessibility` | Inspect PDF metadata and structure with Poppler. |
+| `make audit-links` | Check internal links, citations, labels, and build warnings. |
+| `make check` | Run the complete offline handoff gate. |
+| `make submission-check` | Clean-build, run all checks, reject placeholders, and compare current OGE sources. |
+| `make check-oge-guidance` | Fetch current OGE resources and compare the recorded revision markers and hashes. |
+| `make overleaf-zip` | Export locally reachable compile inputs to `build/dissertation-overleaf.zip`. |
+| `make overleaf-check` | Extract and rebuild the Overleaf archive in isolation. |
+| `make clean` | Remove generated LaTeX and audit artifacts. |
+
+`make check` is network-free. `make check-oge-guidance` and
+`make submission-check` require network access to current OGE pages and Box
+downloads.
+
+## Accessible figures and tables
+
+Use the repository interfaces instead of raw graphics commands in manuscript
+sources:
+
+```tex
+\AccessibleImage[width=.8\textwidth]{Concise description of the visual result.}{figures/result.pdf}
+\DecorativeImage[width=.2\textwidth]{figures/ornament.pdf}
+\AccessibleSvg[width=.8\textwidth]{Concise description of the diagram.}{figures/process.svg}
+
+\begin{tikzpicture}[alt={Concise description of the diagram.}]
+  % TikZ content
+\end{tikzpicture}
+
+\begin{AccessibleTable}{Descriptive caption.}{tab:example}{1}{1}
+  \begin{tabular}{ll}
+    \toprule
+    Column one & Column two \\
+    \midrule
+    Value & Value \\
+    \bottomrule
+  \end{tabular}
+\end{AccessibleTable}
+```
+
+The last two `AccessibleTable` arguments explicitly identify the header rows
+and header columns. Use an empty final argument only when the table genuinely
+has no row-header column.
+
+Captions remain necessary, but they are not proof that a PDF `Figure` has an
+alternate description. `make audit-accessibility` checks the built PDF rather
+than trusting source-level keys.
+
+## Manuscript-format dissertations
+
+A manuscript-format dissertation can track each publication chapter as an
+optional Git submodule:
+
+```sh
+git submodule add -b main https://github.com/example/paper.git chapters/papers/paper-slug
+make init-submodules
+```
+
+Keep a thin adapter in `chapters/` that inputs the publication’s
+chapter-compatible source. Do not copy publication output into a generated
+tree unless the project genuinely requires a reproducible transformation.
+Record authorship, individual contributions, publication status or citation,
+permissions, required credit lines, and the full department and mail stop on a
+separate published-chapter title page when applicable. The template uses one
+final bibliography by default. See `STYLE.md` before choosing chapter-local
+reference lists.
+
+## Citation verification with Codex
+
+The repository includes `$citation-verifier` and a read-only citation verifier
+agent. Assign one citation occurrence to each worker, preserve manuscript
+order, and run no more than eight workers at once. Each result reports
+`VERIFIED`, `PARTIAL`, `INACCURATE`, or `UNVERIFIABLE`; the parent agent then
+consolidates the reports in source order.
+
+Additional reusable Codex workflows are available in
+[TidalPaladin/skills](https://github.com/TidalPaladin/skills).
+
+## Final manual review
+
+Before submission:
+
+1. Compare the PDF page by page with current OGE guidance and sample pages.
+2. Inspect margins, page order, numbering, captions, float placement, links,
+   reference breaks, spelling, and publication credit.
+3. Open the final PDF in Adobe Acrobat Pro and select **All tools > Prepare for
+   accessibility**. The template is already tagged, so do not run
+   **Automatically tag PDF** unless the final file has lost its tags.
+4. Use **Add alternate text** to review every figure, table, and image. Then
+   select **Check for accessibility**, match the settings shown in the current
+   OGE handout, and start the check.
+5. Repair every item marked **Failed**, including document-title failures, and
+   rerun the check. Save the remediated PDF and supply the Passed Accessibility
+   Report required by OGE.
+6. Confirm the submitted PDF is the defended, final version. OGE states that
+   changes cannot be made after approval.

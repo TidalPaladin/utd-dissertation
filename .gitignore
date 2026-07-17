@@ -19,6 +19,9 @@ tmp*
 *.nav
 *.bcf
 *.synctex.gz
+*.xdv
+*.pyc
+__pycache__/
 
 .vscode/
 build/
