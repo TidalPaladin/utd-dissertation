@@ -1,13 +1,38 @@
 UT Dallas Dissertation Template
 
+Third-party class attribution
+
 This repository includes utdthesis.cls, copied without modification from the
 official LaTeX template distributed by The University of Texas at Dallas
 Office of Graduate Education:
 
 https://utdallas.app.box.com/s/3fogcnrbywkb3ap7wmg4db0mrj2qifu4
 
-The class identifies itself as version 1.11 dated 2023-11-09. The upstream
-archive did not include an explicit license notice when checked on 2026-07-17.
-The repository's Apache License 2.0 does not relicense or assert ownership of
-utdthesis.cls. UT Dallas names and marks are used only to identify the intended
-format and the origin of the official class.
+Dr. Kevin W. Hamlen originally created the class in December 2012. The sample
+source in the current official archive identifies him as its author and states
+that he created the class. A historical public copy of that source is available
+at:
+
+https://www.overleaf.com/latex/templates/university-of-texas-at-dallas-dissertations-and-theses-template/vqpsvjkrqrgx
+
+The current OGE page also identifies Dr. Hamlen as the contact for LaTeX
+technical questions:
+
+https://graduate.utdallas.edu/new-and-current-students/dissertation-and-thesis/
+
+Licensing status
+
+The class identifies itself as version 1.11 dated 2023-11-09. When checked on
+2026-07-17, neither the current official archive nor utdthesis.cls contained an
+explicit copyright or license notice for the class. The historical Overleaf
+page labels the license "Other (as stated in the work)," but the published
+source does not state license terms. The official archive does instruct users
+to place utdthesis.cls in their dissertation projects; this repository includes
+the unmodified class only for that intended purpose.
+
+The repository's Apache License 2.0 applies only to the community-maintained
+files. It does not apply to, relicense, or assert ownership of utdthesis.cls.
+No right to modify or sublicense the class is claimed. UT Dallas names and marks
+are used only to identify the intended format and the origin of the official
+class. Users who need rights beyond the official template's intended use should
+obtain permission from the applicable rights holder.

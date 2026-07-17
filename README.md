@@ -55,6 +55,21 @@ Do not edit `utdthesis.cls` locally. If OGE publishes a replacement, run
 `make check-oge-guidance`, inspect the upstream archive, replace the class
 verbatim, update its recorded hash, and rebuild the complete document.
 
+## Attribution and licensing
+
+Dr. Kevin W. Hamlen originally created `utdthesis` in December 2012. The
+current official archive's sample source records that authorship, and the
+[historical public template](https://www.overleaf.com/latex/templates/university-of-texas-at-dallas-dissertations-and-theses-template/vqpsvjkrqrgx)
+preserves the same statement.
+
+The Apache License 2.0 applies to the community-maintained files in this
+repository, not to `utdthesis.cls`. The official archive instructs dissertation
+authors to place the class in their projects but provides no explicit license
+for modifying, relicensing, or sublicensing it. This repository therefore keeps
+the class byte-for-byte identical to the official copy and claims no broader
+rights. See [`NOTICE`](NOTICE) and [`OGE-SOURCES.md`](OGE-SOURCES.md) for the
+full attribution, source record, and licensing findings.
+
 ## Build and verification targets
 
 | Target | Purpose |

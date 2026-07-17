@@ -30,9 +30,29 @@ The accessibility handout and sample pages both display “Date updated:
 06/04/26.” The downloaded class identifies itself as `utdthesis` version 1.11,
 dated 2023-11-09.
 
-## Provenance boundary
+## Historical provenance
+
+| Evidence | Source | Observation |
+| --- | --- | --- |
+| Original creator | `sample.tex` in the current official LaTeX archive | Identifies Dr. Kevin W. Hamlen as the sample author and states that he created the class in December 2012. |
+| Historical public template | <https://www.overleaf.com/latex/templates/university-of-texas-at-dallas-dissertations-and-theses-template/vqpsvjkrqrgx> | Preserves the creator statement and says the template was migrated from ShareLaTeX to Overleaf in November 2019. |
+| Current technical contact | <https://graduate.utdallas.edu/new-and-current-students/dissertation-and-thesis/> | Directs LaTeX technical questions to Dr. Kevin Hamlen. |
+
+The official sample also thanks Amanda Aiuvalasit and Wanda Trotta for proofing
+sample output and clarifying graduate-school guidelines during creation. It does
+not identify them as class authors.
+
+## Licensing boundary
 
 `utdthesis.cls` is copied byte-for-byte from the official OGE LaTeX archive.
-It contains no explicit license notice. The repository’s Apache-2.0 license
-applies to the community-maintained files and does not assert ownership of or
-relicense the official class. See `NOTICE`.
+The archive's `readme.txt` instructs users to put the class in the same folder as
+their main dissertation source, but the archive and class contain no explicit
+copyright or license notice for the class. The historical Overleaf page labels
+the license “Other (as stated in the work),” while the published source states
+no license terms.
+
+The repository's Apache-2.0 license therefore applies only to the
+community-maintained files. It does not apply to, assert ownership of, or
+relicense `utdthesis.cls`; no right to modify or sublicense the class is
+claimed. The committed hash and offline test protect the official class from
+unintentional modification. See `NOTICE`.
