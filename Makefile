@@ -20,7 +20,9 @@ FIXTURE_PDF := $(FIXTURE_BUILD_DIR)/accessibility-fixture.pdf
 FIXTURE_IMAGE_BUILD_DIR := $(BUILD_DIR)/accessibility-fixture-image
 FIXTURE_IMAGE_PDF := $(FIXTURE_IMAGE_BUILD_DIR)/example-image.pdf
 OWNED_TEX := main.tex $(wildcard chapters/*.tex) $(wildcard frontmatter/*.tex)
-SOURCE_FILES := $(OWNED_TEX) references.bib dissertation-accessibility.sty utdthesis.cls .latexmkrc
+MANUSCRIPT_DIRS := chapters frontmatter figures tables tikz
+MANUSCRIPT_FILES := $(sort $(shell find $(MANUSCRIPT_DIRS) -type f ! -name .git ! -path '*/.git/*' ! -path '*/build/*' ! -path '*/svg-inkscape/*' 2>/dev/null))
+SOURCE_FILES := main.tex references.bib dissertation-accessibility.sty utdthesis.cls .latexmkrc $(MANUSCRIPT_FILES)
 LATEX_ARTIFACT_EXTS := aux bbl blg dvi fdb_latexmk fls lof log lot out pdf toc run.xml synctex.gz
 ROOT_ARTIFACTS := $(foreach ext,$(LATEX_ARTIFACT_EXTS),$(DOCUMENT).$(ext))
 

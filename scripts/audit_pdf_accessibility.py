@@ -68,15 +68,11 @@ def audit_outputs(info_text: str, structure_text: str) -> list[str]:
         errors.append("no tagged heading was found")
 
     figures = [(details, index) for index, (_, tag, details) in enumerate(nodes) if tag == "Figure"]
-    if not figures:
-        errors.append("no Figure structure element was found")
     for details, index in figures:
         if not re.search(r'\[".+"\]', details):
             errors.append(f"Figure structure element {index + 1} has no alternate description")
 
     table_indexes = [index for index, (_, tag, _) in enumerate(nodes) if tag == "Table"]
-    if not table_indexes:
-        errors.append("no Table structure element was found")
     for table_index in table_indexes:
         indent = nodes[table_index][0]
         descendants: list[str] = []

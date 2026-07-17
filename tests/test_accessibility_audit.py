@@ -36,6 +36,23 @@ class AccessibilityAuditTest(unittest.TestCase):
     def test_accepts_tagged_figure_and_table(self) -> None:
         self.assertEqual(module.audit_outputs(INFO, STRUCTURE), [])
 
+    def test_accepts_document_without_figures_or_tables(self) -> None:
+        self.assertEqual(module.audit_outputs(INFO, "H1 (block)\n"), [])
+
+    def test_accepts_figure_without_table(self) -> None:
+        structure = 'H1 (block)\n Figure <1> ["A useful diagram."]\n'
+        self.assertEqual(module.audit_outputs(INFO, structure), [])
+
+    def test_accepts_table_without_figure(self) -> None:
+        structure = """H1 (block)
+ Table
+  TR
+   TH
+  TR
+   TD
+"""
+        self.assertEqual(module.audit_outputs(INFO, structure), [])
+
     def test_rejects_missing_figure_alt_and_table_headers(self) -> None:
         structure = """H1
  Figure
