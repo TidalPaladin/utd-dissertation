@@ -140,7 +140,13 @@ make init-submodules
 
 Keep a thin adapter in `chapters/` that inputs the publication’s
 chapter-compatible source. Do not copy publication output into a generated
-tree unless the project genuinely requires a reproducible transformation.
+tree unless the project genuinely requires a reproducible transformation. Put
+dissertation-only citations, publication-status text, and other integration
+prose in the adapter rather than the publication repository. A publication
+source must resolve citations from its own bibliography and remain
+independently buildable. Before updating its submodule pointer, run the
+publication repository's full-source quality gate, including appendix or
+supplemental builds when available.
 Record authorship, individual contributions, publication status or citation,
 permissions, and required credit lines. When applicable, add a separate
 published-chapter title page with the generic affiliation `Department of

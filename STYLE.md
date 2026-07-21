@@ -124,7 +124,12 @@ Tracking one publication repository per body chapter as a Git submodule often
 works well because it preserves provenance and separates publication history
 from dissertation integration. This pattern is optional. Prefer a small local
 adapter that inputs a chapter-compatible source over copying or editing
-generated output.
+generated output. Keep dissertation-only citations, publication-status text,
+credit lines, and other integration prose in that adapter. Do not add a
+citation to a publication source unless the key resolves from that
+publication's own bibliography. Before updating a publication submodule
+pointer, run the publication repository's complete quality gate, including
+appendix or supplemental builds when available.
 
 For each publication-derived chapter:
 
