@@ -28,6 +28,11 @@ sketch, and curriculum vitae. The first printed preliminary-page number appears
 on the acknowledgments. Body numbering restarts at Arabic page 1. The
 curriculum vitae need not continue main-text pagination.
 
+Link every entry in the table of contents, list of figures, and list of tables.
+Give committee members and the abstract supervisor without honorifics on the
+first page and in metadata fields. Narrative prose may retain appropriate
+titles.
+
 Do not submit empty major sections or instructional placeholders. OGE currently
 allows the dedication, acknowledgments, biographical sketch, and curriculum
 vitae to be added later, but the defended submission should otherwise be
@@ -79,6 +84,9 @@ encounter independently.
   figure one number, one caption, and one alternate description.
 - Do not leave a group of otherwise unreferenced figures or tables at the end
   of a chapter.
+- If a dissertation uses chapter-local references, flush all chapter figures
+  and tables before that chapter's `References` section and place no chapter
+  material after the section.
 - Typeset structured information as a real table with a clear caption and
   explicit header cells, not as a screenshot or a visually aligned list.
 - Keep every float, caption, and rotated page inside the official margins.
@@ -102,6 +110,9 @@ header and data cells.
 - Use `\label`, `\ref`, and citation commands rather than manually typed
   numbers. Confirm that linked contents, lists, cross-references, and citations
   land on the intended destination in the final PDF.
+- `make audit-links` verifies that every table-of-contents, list-of-figures, and
+  list-of-tables destination rendered at the template's default contents depth
+  is linked from the correct list pages.
 
 ## Manuscript-format dissertations
 
@@ -113,7 +124,12 @@ Tracking one publication repository per body chapter as a Git submodule often
 works well because it preserves provenance and separates publication history
 from dissertation integration. This pattern is optional. Prefer a small local
 adapter that inputs a chapter-compatible source over copying or editing
-generated output.
+generated output. Keep dissertation-only citations, publication-status text,
+credit lines, and other integration prose in that adapter. Do not add a
+citation to a publication source unless the key resolves from that
+publication's own bibliography. Before updating a publication submodule
+pointer, run the publication repository's complete quality gate, including
+appendix or supplemental builds when available.
 
 For each publication-derived chapter:
 
@@ -123,10 +139,14 @@ For each publication-derived chapter:
   required wording.
 - Obtain permission when reuse exceeds fair use and retain the permission
   record outside the public repository.
-- Include the department’s full name and mail stop on a separate publication
-  title page when current OGE sample-page guidance calls for it.
+- Include the affiliation in the generic form `Department of <department>,
+  <mail stop>` on a separate publication title page when current OGE
+  sample-page guidance calls for it. Omit the words `Mail Stop` unless current
+  UTD guidance requests them.
 - Put related appendices before that chapter’s references when using local
   references.
+- Put every figure and table before that chapter's references, and do not place
+  substantive chapter material after the reference list.
 
 OGE permits either a global reference list or consistent chapter-local lists.
 If chapter-local lists are selected, every chapter, including the introduction

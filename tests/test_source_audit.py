@@ -86,6 +86,40 @@ class SourceAuditTest(unittest.TestCase):
         self.assertTrue(any("AccessibleTable" in error for error in errors))
         self.assertTrue(any("TikZ picture needs" in error for error in errors))
 
+    def test_rejects_committee_honorifics(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "frontmatter").mkdir()
+            (root / "chapters").mkdir()
+            for relative in (
+                "frontmatter/abstract.tex",
+                "frontmatter/acknowledgments.tex",
+                "frontmatter/biographical-sketch.tex",
+                "frontmatter/curriculum-vitae.tex",
+                "chapters/introduction.tex",
+                "chapters/literature-review.tex",
+                "chapters/methods-and-results.tex",
+                "chapters/conclusion.tex",
+            ):
+                source = ROOT / relative
+                destination = root / relative
+                destination.write_text(
+                    source.read_text(encoding="utf-8"), encoding="utf-8"
+                )
+            main = (
+                (ROOT / "main.tex")
+                .read_text(encoding="utf-8")
+                .replace(
+                    r"\committeemember*{Supervising Professor}",
+                    r"\committeemember*{Dr. Supervising Professor}",
+                )
+            )
+            (root / "main.tex").write_text(main, encoding="utf-8")
+
+            errors = audit_source.audit_sources(root)
+
+        self.assertTrue(any("committee member honorific" in error for error in errors))
+
 
 if __name__ == "__main__":
     unittest.main()

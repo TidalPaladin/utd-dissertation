@@ -64,6 +64,17 @@ class AccessibilityAuditTest(unittest.TestCase):
         self.assertTrue(any("alternate description" in error for error in errors))
         self.assertTrue(any("lacks TH" in error for error in errors))
 
+    def test_rejects_missing_expected_figure_and_table_tags(self) -> None:
+        errors = module.audit_outputs(
+            INFO,
+            "H1 (block)\n",
+            expected_figures=1,
+            expected_tables=1,
+        )
+
+        self.assertTrue(any("expected at least 1 Figure" in error for error in errors))
+        self.assertTrue(any("expected at least 1 Table" in error for error in errors))
+
 
 if __name__ == "__main__":
     unittest.main()

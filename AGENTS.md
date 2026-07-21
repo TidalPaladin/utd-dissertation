@@ -44,6 +44,12 @@
 - Publication repositories may be tracked as optional submodules under
   `chapters/papers/`; this is a recommendation, not a requirement.
 - Prefer thin local adapters over copied or hand-edited generated chapters.
+- Keep dissertation-only citations, credit text, and integration prose in the
+  local adapter. Do not make a publication repository depend on bibliography
+  keys that exist only in the dissertation.
+- Before updating a publication submodule pointer, run that repository's own
+  full-source quality gate, including appendix or supplemental builds when it
+  provides them.
 - Record authorship, contribution, publication status, permissions, credit
   lines, department, and mail stop as required by current OGE guidance.
 - Keep one final bibliography unless the author deliberately adopts a

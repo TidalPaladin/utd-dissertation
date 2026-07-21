@@ -11,6 +11,7 @@ from pathlib import Path
 
 
 STRUCTURE_LINE = re.compile(r"^(\s*)([A-Za-z][A-Za-z0-9]*)\b(.*)$")
+CONTENTS_ENTRY_PATTERN = re.compile(r"\\contentsline\s*\{(?P<kind>figure|table)\}")
 
 
 def run(command: list[str]) -> str:
@@ -23,7 +24,9 @@ def run(command: list[str]) -> str:
         capture_output=True,
     )
     if result.returncode != 0:
-        raise RuntimeError(result.stderr.strip() or "command failed: " + " ".join(command))
+        raise RuntimeError(
+            result.stderr.strip() or "command failed: " + " ".join(command)
+        )
     return result.stdout
 
 
@@ -46,7 +49,34 @@ def structure_nodes(text: str) -> list[tuple[int, str, str]]:
     return nodes
 
 
-def audit_outputs(info_text: str, structure_text: str) -> list[str]:
+def count_contents_entries(text: str, kind: str) -> int:
+    return sum(
+        match.group("kind") == kind for match in CONTENTS_ENTRY_PATTERN.finditer(text)
+    )
+
+
+def expected_structure_counts(pdf_path: Path) -> tuple[int, int]:
+    counts: list[int] = []
+    aux_path = pdf_path.with_suffix(".aux")
+    for suffix, kind in ((".lof", "figure"), (".lot", "table")):
+        index_path = pdf_path.with_suffix(suffix)
+        if index_path.exists():
+            index_text = index_path.read_text(encoding="utf-8", errors="replace")
+        elif aux_path.exists():
+            index_text = aux_path.read_text(encoding="utf-8", errors="replace")
+        else:
+            raise RuntimeError(f"missing build indexes {index_path} and {aux_path}")
+        counts.append(count_contents_entries(index_text, kind))
+    return counts[0], counts[1]
+
+
+def audit_outputs(
+    info_text: str,
+    structure_text: str,
+    *,
+    expected_figures: int = 0,
+    expected_tables: int = 0,
+) -> list[str]:
     errors: list[str] = []
     info = parse_pdfinfo(info_text)
     expected = {
@@ -56,9 +86,13 @@ def audit_outputs(info_text: str, structure_text: str) -> list[str]:
     }
     for key, value in expected.items():
         if info.get(key, "").lower() != value:
-            errors.append(f"{key} must be {value!r}, found {info.get(key, 'missing')!r}")
+            errors.append(
+                f"{key} must be {value!r}, found {info.get(key, 'missing')!r}"
+            )
     if "612 x 792 pts (letter)" not in info.get("Page size", ""):
-        errors.append(f"Page size must be U.S. letter, found {info.get('Page size', 'missing')!r}")
+        errors.append(
+            f"Page size must be U.S. letter, found {info.get('Page size', 'missing')!r}"
+        )
     if not info.get("Title"):
         errors.append("PDF Title metadata is missing")
 
@@ -67,12 +101,28 @@ def audit_outputs(info_text: str, structure_text: str) -> list[str]:
     if not any(tag.startswith("H") and tag[1:].isdigit() for tag in tags):
         errors.append("no tagged heading was found")
 
-    figures = [(details, index) for index, (_, tag, details) in enumerate(nodes) if tag == "Figure"]
+    figures = [
+        (details, index)
+        for index, (_, tag, details) in enumerate(nodes)
+        if tag == "Figure"
+    ]
+    if len(figures) < expected_figures:
+        errors.append(
+            f"expected at least {expected_figures} Figure structure elements, "
+            f"found {len(figures)}"
+        )
     for details, index in figures:
         if not re.search(r'\[".+"\]', details):
-            errors.append(f"Figure structure element {index + 1} has no alternate description")
+            errors.append(
+                f"Figure structure element {index + 1} has no alternate description"
+            )
 
     table_indexes = [index for index, (_, tag, _) in enumerate(nodes) if tag == "Table"]
+    if len(table_indexes) < expected_tables:
+        errors.append(
+            f"expected at least {expected_tables} Table structure elements, "
+            f"found {len(table_indexes)}"
+        )
     for table_index in table_indexes:
         indent = nodes[table_index][0]
         descendants: list[str] = []
@@ -99,13 +149,28 @@ def main() -> int:
     try:
         info_text = run(["pdfinfo", str(args.pdf)])
         structure_text = run(["pdfinfo", "-struct", str(args.pdf)])
+        expected_figures, expected_tables = expected_structure_counts(args.pdf)
     except RuntimeError as error:
         print(f"accessibility-audit: FAIL: {error}", file=sys.stderr)
         return 1
 
-    errors = audit_outputs(info_text, structure_text)
+    errors = audit_outputs(
+        info_text,
+        structure_text,
+        expected_figures=expected_figures,
+        expected_tables=expected_tables,
+    )
     args.report.parent.mkdir(parents=True, exist_ok=True)
-    report_lines = [info_text.rstrip(), "", "STRUCTURE", structure_text.rstrip()]
+    report_lines = [
+        info_text.rstrip(),
+        "",
+        "EXPECTED STRUCTURE COUNTS",
+        f"Figures: {expected_figures}",
+        f"Tables: {expected_tables}",
+        "",
+        "STRUCTURE",
+        structure_text.rstrip(),
+    ]
     if errors:
         report_lines.extend(["", "FAILURES", *errors])
     args.report.write_text("\n".join(report_lines) + "\n", encoding="utf-8")
