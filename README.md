@@ -72,19 +72,23 @@ full attribution, source record, and licensing findings.
 
 ## Build and verification targets
 
+<!-- markdownlint-disable MD013 -->
+
 | Target | Purpose |
 | --- | --- |
 | `make` | Build the tagged dissertation PDF. |
 | `make lint` | Run ChkTeX and manuscript source checks. |
 | `make test` | Run unit tests and tagged SVG, TikZ, and table regressions. |
-| `make audit-accessibility` | Inspect PDF metadata and structure with Poppler. |
-| `make audit-links` | Check internal links, citations, labels, and build warnings. |
+| `make audit-accessibility` | Inspect PDF metadata and structure, cross-checking Figure and Table tags against the rendered list indexes. |
+| `make audit-links` | Check every rendered contents-list destination, internal links, citations, labels, and build warnings. |
 | `make check` | Run the complete offline handoff gate. |
 | `make submission-check` | Clean-build, run all checks, reject placeholders, and compare current OGE sources. |
 | `make check-oge-guidance` | Fetch current OGE resources and compare the recorded revision markers and hashes. |
 | `make overleaf-zip` | Export locally reachable compile inputs to `build/dissertation-overleaf.zip`. |
 | `make overleaf-check` | Extract and rebuild the Overleaf archive in isolation. |
 | `make clean` | Remove generated LaTeX and audit artifacts. |
+
+<!-- markdownlint-enable MD013 -->
 
 `make check` is network-free. `make check-oge-guidance` and
 `make submission-check` require network access to current OGE pages and Box
@@ -121,7 +125,8 @@ has no row-header column.
 
 Captions remain necessary, but they are not proof that a PDF `Figure` has an
 alternate description. `make audit-accessibility` checks the built PDF rather
-than trusting source-level keys.
+than trusting source-level keys and compares its Figure and Table structure
+counts with the generated list indexes.
 
 ## Manuscript-format dissertations
 
@@ -137,10 +142,11 @@ Keep a thin adapter in `chapters/` that inputs the publication’s
 chapter-compatible source. Do not copy publication output into a generated
 tree unless the project genuinely requires a reproducible transformation.
 Record authorship, individual contributions, publication status or citation,
-permissions, required credit lines, and the full department and mail stop on a
-separate published-chapter title page when applicable. The template uses one
-final bibliography by default. See `STYLE.md` before choosing chapter-local
-reference lists.
+permissions, and required credit lines. When applicable, add a separate
+published-chapter title page with the generic affiliation `Department of
+<department>, <mail stop>` and omit the words `Mail Stop` unless current UTD
+guidance requests them. The template uses one final bibliography by default.
+See `STYLE.md` before choosing chapter-local reference lists.
 
 ## Citation verification with Codex
 

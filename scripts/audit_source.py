@@ -12,12 +12,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MAX_ABSTRACT_WORDS = 500
 WORD_PATTERN = re.compile(r"[A-Za-z0-9]+(?:[.,][0-9]+)*(?:[-'][A-Za-z0-9]+)*")
-ABSTRACT_PATTERN = re.compile(
-    r"\\begin\{abstract\}(.*?)\\end\{abstract\}", re.DOTALL
-)
-TIKZ_PATTERN = re.compile(
-    r"\\begin\{tikzpicture\}(?:\s*\[(.*?)\])?", re.DOTALL
-)
+ABSTRACT_PATTERN = re.compile(r"\\begin\{abstract\}(.*?)\\end\{abstract\}", re.DOTALL)
+TIKZ_PATTERN = re.compile(r"\\begin\{tikzpicture\}(?:\s*\[(.*?)\])?", re.DOTALL)
 RAW_GRAPHICS_PATTERN = re.compile(r"\\(?:includegraphics|includesvg)\b")
 RAW_TABLE_PATTERN = re.compile(r"\\begin\{table\*?\}")
 FORMATTING_COMMAND_PATTERN = re.compile(
@@ -25,6 +21,11 @@ FORMATTING_COMMAND_PATTERN = re.compile(
 )
 NON_PROSE_COMMAND_PATTERN = re.compile(
     r"\\(?:cite\w*|ref|pageref|label|url|href)(?:\[[^\]]*\])*\{[^{}]*\}"
+)
+COMMITTEE_MEMBER_PATTERN = re.compile(r"\\committeemember\*?\s*\{([^{}]+)\}")
+COMMITTEE_HONORIFICS = ("Dr", "Prof", "Professor", "Mr", "Mrs", "Ms", "Mx")
+COMMITTEE_HONORIFIC_PATTERN = re.compile(
+    rf"^(?:{'|'.join(COMMITTEE_HONORIFICS)})\.?\s+", re.IGNORECASE
 )
 
 
@@ -68,6 +69,15 @@ def audit_sources(root: Path, *, strict: bool = False) -> list[str]:
         if requirement not in compact_main:
             errors.append(f"main.tex must set DocumentMetadata {requirement}")
 
+    uncommented_main = strip_comments(main)
+    for match in COMMITTEE_MEMBER_PATTERN.finditer(uncommented_main):
+        member = match.group(1).strip()
+        if COMMITTEE_HONORIFIC_PATTERN.match(member):
+            line = uncommented_main.count("\n", 0, match.start()) + 1
+            errors.append(
+                f"main.tex:{line}: remove committee member honorific from {member!r}"
+            )
+
     required_order = (
         r"\signaturepage",
         r"\maketitle",
@@ -85,7 +95,9 @@ def audit_sources(root: Path, *, strict: bool = False) -> list[str]:
     )
     positions = [main.find(item) for item in required_order]
     if any(position < 0 for position in positions):
-        missing = [item for item, position in zip(required_order, positions) if position < 0]
+        missing = [
+            item for item, position in zip(required_order, positions) if position < 0
+        ]
         errors.append("main.tex is missing required content: " + ", ".join(missing))
     elif positions != sorted(positions):
         errors.append("main.tex content is not in the required OGE order")
@@ -115,7 +127,9 @@ def audit_sources(root: Path, *, strict: bool = False) -> list[str]:
             )
         for match in TIKZ_PATTERN.finditer(text):
             options = match.group(1) or ""
-            if not re.search(r"(?:^|,)\s*(?:alt\s*=|artifact(?:\s*=|\s*(?:,|$)))", options):
+            if not re.search(
+                r"(?:^|,)\s*(?:alt\s*=|artifact(?:\s*=|\s*(?:,|$)))", options
+            ):
                 line = text.count("\n", 0, match.start()) + 1
                 errors.append(
                     f"{relative}:{line}: top-level TikZ picture needs alt={{{{...}}}} or artifact"
@@ -123,7 +137,9 @@ def audit_sources(root: Path, *, strict: bool = False) -> list[str]:
 
     if strict and "TEMPLATE-TODO" in combined:
         markers = sum(text.count("TEMPLATE-TODO") for text in sources.values())
-        errors.append(f"resolve all TEMPLATE-TODO markers before submission ({markers} remain)")
+        errors.append(
+            f"resolve all TEMPLATE-TODO markers before submission ({markers} remain)"
+        )
 
     return errors
 
